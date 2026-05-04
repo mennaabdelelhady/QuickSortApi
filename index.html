@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Algorithms Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+      padding: 28px;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d6dce6;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      background: #3867d6;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #2f56b0;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 18px;
+      background: #f1f6ff;
+      border: 1px solid #dce6f5;
+      border-radius: 10px;
+      font-family: monospace;
+      word-break: break-word;
+    }
+
+    .error {
+      margin-top: 14px;
+      color: #d03838;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Sorting Algorithms Demo</h1>
+    <label for="algorithmSelect">Choose sorting algorithm</label>
+    <select id="algorithmSelect" style="width: 100%; padding: 12px 14px; border: 1px solid #d6dce6; border-radius: 10px; font-size: 1rem; margin-bottom: 14px; box-sizing: border-box;">
+      <option value="quicksort">QuickSort</option>
+      <option value="mergesort">MergeSort</option>
+      <option value="bubblesort">BubbleSort</option>
+    </select>
+    <label for="inputArray">Enter numbers separated by commas</label>
+    <input id="inputArray" type="text" placeholder="e.g. 3,5,2,6,1" />
+    <button id="sortButton">Sort</button>
+    <div id="errorMessage" class="error" aria-live="polite"></div>
+    <div id="result" class="result">Sorted result will appear here.</div>
+  </div>
+
+  <script>
+    function mergesort(array) {
+      if (array.length <= 1) return array;
+
+      const mid = Math.floor(array.length / 2);
+      const left = mergesort(array.slice(0, mid));
+      const right = mergesort(array.slice(mid));
+
+      return merge(left, right);
+    }
+
+    function merge(left, right) {
+      const result = [];
+      let i = 0, j = 0;
+
+      while (i < left.length && j < right.length) {
+        if (left[i] < right[j]) {
+          result.push(left[i]);
+          i++;
+        } else {
+          result.push(right[j]);
+          j++;
+        }
+      }
+
+      return result.concat(left.slice(i)).concat(right.slice(j));
+    }
+
+    function bubblesort(array) {
+      const arr = array.slice();
+      for (let i = 0; i < arr.length - 1; i++) {
+        for (let j = 0; j < arr.length - i - 1; j++) {
+          if (arr[j] > arr[j + 1]) {
+            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+          }
+        }
+      }
+      return arr;
+    }
+
+    function quicksort(array) {
+      const stack = [[0, array.length - 1]];
+
+      while (stack.length) {
+        const [low, high] = stack.pop();
+        if (low >= high) continue;
+
+        const pivotIndex = partition(array, low, high);
+        const leftSize = pivotIndex - low;
+        const rightSize = high - pivotIndex;
+
+        if (leftSize < rightSize) {
+          if (pivotIndex + 1 < high) stack.push([pivotIndex + 1, high]);
+          if (low < pivotIndex - 1) stack.push([low, pivotIndex - 1]);
+        } else {
+          if (low < pivotIndex - 1) stack.push([low, pivotIndex - 1]);
+          if (pivotIndex + 1 < high) stack.push([pivotIndex + 1, high]);
+        }
+      }
+
+      return array;
+    }
+
+    function partition(array, low, high) {
+      const pivotIndex = Math.floor(Math.random() * (high - low + 1)) + low;
+      const pivotValue = array[pivotIndex];
+      [array[pivotIndex], array[high]] = [array[high], array[pivotIndex]];
+
+      let storeIndex = low;
+      for (let i = low; i < high; i += 1) {
+        if (array[i] < pivotValue) {
+          [array[i], array[storeIndex]] = [array[storeIndex], array[i]];
+          storeIndex += 1;
+        }
+      }
+
+      [array[storeIndex], array[high]] = [array[high], array[storeIndex]];
+      return storeIndex;
+    }
+
+    const inputEl = document.getElementById('inputArray');
+    const resultEl = document.getElementById('result');
+    const errorEl = document.getElementById('errorMessage');
+    const sortButton = document.getElementById('sortButton');
+    const algorithmSelect = document.getElementById('algorithmSelect');
+
+    sortButton.addEventListener('click', () => {
+      errorEl.textContent = '';
+      const rawValue = inputEl.value.trim();
+      if (!rawValue) {
+        errorEl.textContent = 'Please enter at least one number.';
+        resultEl.textContent = 'Sorted result will appear here.';
+        return;
+      }
+
+      const values = rawValue.split(',').map(item => item.trim());
+      const numbers = [];
+      for (const value of values) {
+        if (value === '') continue;
+        const parsed = Number(value);
+        if (Number.isNaN(parsed)) {
+          errorEl.textContent = 'Invalid input: please enter only numbers separated by commas.';
+          resultEl.textContent = 'Sorted result will appear here.';
+          return;
+        }
+        numbers.push(parsed);
+      }
+
+      if (numbers.length === 0) {
+        errorEl.textContent = 'Please enter at least one valid number.';
+        resultEl.textContent = 'Sorted result will appear here.';
+        return;
+      }
+
+      const algorithm = algorithmSelect.value;
+      let sorted;
+      if (algorithm === 'quicksort') {
+        sorted = quicksort(numbers.slice());
+      } else if (algorithm === 'mergesort') {
+        sorted = mergesort(numbers.slice());
+      } else if (algorithm === 'bubblesort') {
+        sorted = bubblesort(numbers.slice());
+      }
+
+      resultEl.textContent = sorted.join(', ');
+    });
+  </script>
+</body>
+</html>

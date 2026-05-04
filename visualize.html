@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickSort Visualization</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #222;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background: #3867d6;
+      color: #fff;
+      cursor: pointer;
+      margin: 0 10px;
+    }
+
+    button:hover {
+      background: #2f56b0;
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .array-container {
+      display: flex;
+      align-items: flex-end;
+      height: 400px;
+      margin-top: 20px;
+      border: 1px solid #ddd;
+      padding: 10px;
+      background: #fff;
+      border-radius: 5px;
+    }
+
+    .bar {
+      width: 20px;
+      margin: 0 1px;
+      background: #3867d6;
+      transition: height 0.3s ease;
+    }
+
+    .bar.comparing {
+      background: #ff6b6b;
+    }
+
+    .bar.pivot {
+      background: #ffd93d;
+    }
+
+    .bar.sorted {
+      background: #6bcf7f;
+    }
+
+    .info {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>QuickSort Visualization</h1>
+  <div class="controls">
+    <button id="generateBtn">Generate New Array</button>
+    <button id="sortBtn">Start QuickSort</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <div class="array-container" id="arrayContainer"></div>
+  <div class="info" id="info">Click "Generate New Array" to start</div>
+
+  <script>
+    let array = [];
+    let bars = [];
+    let isSorting = false;
+    let speed = 500; // ms delay between steps
+
+    function generateArray(size = 50) {
+      array = [];
+      for (let i = 0; i < size; i++) {
+        array.push(Math.floor(Math.random() * 300) + 10);
+      }
+      renderArray();
+      document.getElementById('info').textContent = 'Array generated. Click "Start QuickSort" to sort.';
+    }
+
+    function renderArray() {
+      const container = document.getElementById('arrayContainer');
+      container.innerHTML = '';
+      bars = [];
+      array.forEach((value, index) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = `${value}px`;
+        bar.dataset.index = index;
+        container.appendChild(bar);
+        bars.push(bar);
+      });
+    }
+
+    async function quicksort(arr, low, high) {
+      if (low >= high) return;
+
+      const pivotIndex = await partition(arr, low, high);
+      await quicksort(arr, low, pivotIndex - 1);
+      await quicksort(arr, pivotIndex + 1, high);
+    }
+
+    async function partition(arr, low, high) {
+      const pivotValue = arr[high];
+      bars[high].classList.add('pivot');
+      await delay(speed);
+
+      let i = low - 1;
+      for (let j = low; j < high; j++) {
+        bars[j].classList.add('comparing');
+        await delay(speed / 2);
+
+        if (arr[j] < pivotValue) {
+          i++;
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          updateBars();
+          await delay(speed);
+        }
+
+        bars[j].classList.remove('comparing');
+      }
+
+      [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+      updateBars();
+      bars[high].classList.remove('pivot');
+      bars[i + 1].classList.add('sorted');
+      await delay(speed);
+
+      return i + 1;
+    }
+
+    function updateBars() {
+      bars.forEach((bar, index) => {
+        bar.style.height = `${array[index]}px`;
+      });
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function reset() {
+      isSorting = false;
+      bars.forEach(bar => {
+        bar.classList.remove('comparing', 'pivot', 'sorted');
+      });
+      document.getElementById('sortBtn').disabled = false;
+      document.getElementById('generateBtn').disabled = false;
+      document.getElementById('info').textContent = 'Array reset. Generate a new one or start sorting.';
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      generateArray();
+      reset();
+    });
+
+    document.getElementById('sortBtn').addEventListener('click', async () => {
+      if (array.length === 0) {
+        alert('Generate an array first!');
+        return;
+      }
+      isSorting = true;
+      document.getElementById('sortBtn').disabled = true;
+      document.getElementById('generateBtn').disabled = true;
+      document.getElementById('info').textContent = 'Sorting in progress...';
+
+      await quicksort(array, 0, array.length - 1);
+
+      bars.forEach(bar => bar.classList.add('sorted'));
+      document.getElementById('info').textContent = 'Sorting complete!';
+      isSorting = false;
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', reset);
+
+    // Initialize
+    generateArray();
+  </script>
+</body>
+</html>
